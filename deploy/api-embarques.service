@@ -1,0 +1,27 @@
+[Unit]
+Description=API de embarques de Racafe
+After=network-online.target
+Wants=network-online.target
+RequiresMountsFor=/home/compartido/APP/1_Analitica/API_Embarques
+
+[Service]
+Type=simple
+User=htamara
+WorkingDirectory=/home/compartido/APP/1_Analitica/API_Embarques
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Environment=R_LIBS_SITE=/opt/R/library/4.5
+Environment=LANG=C.UTF-8
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/local/bin/python3.10 deploy/iniciar.py
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=45
+KillMode=mixed
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

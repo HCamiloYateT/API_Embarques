@@ -7,6 +7,8 @@ FastAPI funciona sin Posit Connect.
 
 ## Ejecución en OEAPP
 
+Para el arranque permanente sigue la [guía de systemd](deploy/systemd.md).
+
 Usa el Python 3.10 global del servidor, como DocumentosTerceros.
 requirements.txt documenta las dependencias. Evita instalar paquetes o
 crear un entorno virtual en OEAPP. Desde la raíz de API_Embarques verifica
