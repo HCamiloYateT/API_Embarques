@@ -1,0 +1,7 @@
+old <- Sys.getenv("EMBARQUES_API_KEY", unset = NA)
+on.exit(if (is.na(old)) Sys.unsetenv("EMBARQUES_API_KEY") else Sys.setenv(EMBARQUES_API_KEY = old))
+Sys.setenv(EMBARQUES_API_KEY = "prueba")
+source("plumber.R", encoding = "UTF-8", local = TRUE)
+stopifnot(is.function(decode_payload))
+stopifnot(identical(decode_payload("5B005D00"), "[]"))
+cat("Prueba Plumber correcta\n")

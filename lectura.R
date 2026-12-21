@@ -23,12 +23,3 @@ leer_pagina <- function(desde, fin, salto, cantidad,
             grepl("^[0-9A-Fa-f]+$", hex))
   hex
 }
-
-if (sys.nframe() == 0L) {
-  tryCatch({
-    args <- commandArgs(trailingOnly = TRUE)
-    stopifnot(length(args) == 4L)
-    invisible(capture.output(resultado <- do.call(leer_pagina, as.list(args))))
-    cat(resultado)
-  }, error = function(e) quit(status = 1L, save = "no"))
-}

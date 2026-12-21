@@ -14,8 +14,8 @@ vista.sql
 *.pem
 *.key
 *.env
-consulta_lectura.sql
-pendientes.sql
-validar.sql
-sucursales.sql
-/privado/
+pagina.local.sql
+privado/
+*.env
+*.pem
+EMBARQUES_API_KEY
