@@ -58,3 +58,17 @@ salud quedan locales.
 Comprueba nginx -t antes de recargar. Prueba desde la red autorizada del
 consultor con y sin clave (200 y 401). Entrega la [guía](docs/CONSULTOR.md)
 con el dominio confirmado y la clave por un canal seguro separado.
+
+## Consultas históricas
+
+Sin limite, la API transmite todos los registros del intervalo en un JSON.
+Los clientes que antes dependían de las primeras 100 filas deben enviar
+`limite=100`. Las páginas posteriores requieren un límite explícito.
+R consulta por lotes con una fila adicional para detectar si hay más.
+El tiempo de espera de 30 segundos se aplica por llamada a R.
+Si un lote posterior falla tras iniciar la respuesta, el JSON queda incompleto.
+
+Antes de desplegar comprueba que la plantilla privada permite fechas históricas,
+devuelve solo campos autorizados y ordena por una combinación única y estable.
+Cada lote es una consulta independiente. Las modificaciones concurrentes
+pueden cambiar los resultados entre lecturas.

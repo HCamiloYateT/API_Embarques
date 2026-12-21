@@ -27,10 +27,9 @@ class Pruebas(unittest.TestCase):
     @patch("api.subprocess.run")
     def test_validacion(self, ejecutar):
         self.assertEqual(self.cliente.get(self.ruta).status_code, 401)
-        for cambio in [dict(desde="2024-11-22", hasta="2024-11-23"),
-                       dict(hasta="2025-02-02"), dict(hasta="2025-01-01"),
-                       dict(hasta="2025-02-30"), dict(pagina=0), dict(limite=201),
-                       dict(pagina=2000000002)]:
+        for cambio in [dict(hasta="2024-12-31"), dict(hasta="2025-01-01"),
+                       dict(hasta="2025-02-30"), dict(pagina=0), dict(limite=0),
+                       dict(pagina=2)]:
             self.assertEqual(self.solicitar(**cambio).status_code, 422)
         os.environ.pop("EMBARQUES_API_KEY")
         self.assertEqual(self.solicitar().status_code, 401)
@@ -54,3 +53,17 @@ class Pruebas(unittest.TestCase):
         respuesta = self.solicitar()
         self.assertEqual(respuesta.status_code, 503)
         self.assertEqual(respuesta.json(), {"error": "Consulta no disponible"})
+
+    @patch("api.consultar")
+    def test_historico(self, consultar):
+        def leer(inicio, fin, salto, cantidad):
+            return [{"id": i} for i in range(salto, min(503, salto + cantidad))]
+
+        consultar.side_effect = leer
+        for params, inicio, fin in [({}, 0, 503), (dict(limite=250), 0, 250),
+                                    (dict(limite=250, pagina=2), 250, 500),
+                                    (dict(limite=503), 0, 503)]:
+            r = self.solicitar(desde="2010-01-01", **params).json()
+            self.assertEqual(r["total"], fin - inicio)
+            self.assertEqual(r["hay_mas"], fin < 503)
+            self.assertEqual([f["id"] for f in r["datos"]], list(range(inicio, fin)))
