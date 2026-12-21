@@ -13,3 +13,4 @@ vista.sql
 *.xlsx
 *.pem
 *.key
+*.env

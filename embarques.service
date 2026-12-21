@@ -1,0 +1,25 @@
+[Unit]
+Description=API externa de embarques
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=embarques
+Group=embarques
+WorkingDirectory=/opt/embarques
+EnvironmentFile=/etc/embarques/servicio.env
+RuntimeDirectory=embarques
+RuntimeDirectoryMode=0750
+UMask=0007
+ExecStartPre=/opt/embarques/.venv/bin/python externa.py
+ExecStart=/opt/embarques/.venv/bin/python -m uvicorn externa:app --uds /run/embarques/api.sock --no-access-log --no-proxy-headers --limit-concurrency 12
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+Restart=on-failure
+RestartSec=15
+
+[Install]
+WantedBy=multi-user.target
