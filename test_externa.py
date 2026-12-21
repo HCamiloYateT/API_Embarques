@@ -68,3 +68,26 @@ class Externa(unittest.TestCase):
             conectar.return_value.cursor.return_value.fetchall.return_value = [list(range(85))]
             r = self.client.get(self.url, headers=self.headers())
             self.assertEqual(list(r.json()["datos"][0]), columnas)
+
+    @patch("externa.motor", "r")
+    @patch("externa.pyodbc.connect")
+    @patch("lector_r.subprocess.run")
+    def test_lector_r(self, ejecutar, conectar):
+        import json
+        import subprocess
+        with patch.dict(os.environ, R_SCRIPT_BIN="/usr/bin/Rscript"):
+            self.assertEqual(self.client.get(self.url).status_code, 401)
+            ejecutar.assert_not_called()
+            fila = dict.fromkeys(externa.campos)
+            fila[externa.campos[0]] = "Total / / Total /"
+            def salida(datos):
+                ejecutar.return_value.stdout = json.dumps(datos).encode("utf-16-le").hex().encode()
+                return self.client.get(self.url+"&limite=1&pagina=2", headers=self.headers())
+            r = salida([fila, fila])
+            self.assertEqual(r.json(), dict(datos=[fila], pagina=2, hay_mas=True))
+            self.assertEqual(ejecutar.call_args.args[0][-4:], ["20250101","20250201","1","2"])
+            self.assertEqual(salida([]).json()["datos"], [])
+            self.assertEqual(salida([dict(fila, privado=True)]).status_code, 503)
+            ejecutar.side_effect = subprocess.TimeoutExpired("Rscript", 30)
+            self.assertEqual(self.client.get(self.url, headers=self.headers()).status_code, 503)
+            conectar.assert_not_called()
