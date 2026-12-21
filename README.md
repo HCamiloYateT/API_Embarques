@@ -1,8 +1,8 @@
 # API de embarques con FastAPI y R
 
 Uvicorn sirve [api.py](api.py). Cada solicitud autorizada ejecuta
-[consulta.R](consulta.R), que reutiliza [leer_pagina](connect/lectura.R)
-y racafeBD::ConsultaSistema. Se conserva Plumber como respaldo en connect/.
+[consulta.R](R/consulta.R), que reutiliza [leer_pagina](R/lectura.R)
+y racafeBD::ConsultaSistema.
 FastAPI funciona sin Posit Connect.
 
 ## Instalación en Linux
@@ -35,7 +35,7 @@ Desde la raíz del proyecto, para una prueba local ejecuta
 Abre http://127.0.0.1:8000/docs y usa Authorize. La prueba debe devolver
 200 con una consulta conocida. Un 503 indica fallo del lector, espera superior
 a 30 segundos o dos consultas simultáneas en curso por proceso.
-Para las pruebas aisladas instala httpx y ejecuta .venv/bin/python -m unittest.
+Para las pruebas aisladas instala httpx y ejecuta .venv/bin/python -m unittest discover -s tests.
 
 ## Acceso del consultor
 
@@ -54,5 +54,5 @@ location = /api/embarques/v1/embarques {
 ```
 
 Comprueba nginx -t antes de recargar. Prueba desde la red autorizada del
-consultor con y sin clave (200 y 401). Entrega la [guía](CONSULTOR.md)
+consultor con y sin clave (200 y 401). Entrega la [guía](docs/CONSULTOR.md)
 con el dominio confirmado y la clave por un canal seguro separado.

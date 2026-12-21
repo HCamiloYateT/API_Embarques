@@ -40,7 +40,7 @@ def consultar(desde, hasta, salto, cantidad):
         entorno = dict(os.environ, TZ="America/Bogota", LANG="C.UTF-8", LC_ALL="C.UTF-8")
         entorno.pop("EMBARQUES_API_KEY", None)
         salida = subprocess.run(
-            [os.getenv("R_SCRIPT_BIN", "Rscript"), "--vanilla", "consulta.R",
+            [os.getenv("R_SCRIPT_BIN", "Rscript"), "--vanilla", "R/consulta.R",
              desde.strftime("%Y%m%d"), hasta.strftime("%Y%m%d"), str(salto), str(cantidad)],
             cwd=Path(__file__).resolve().parent, env=entorno, check=True, timeout=30,
             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
