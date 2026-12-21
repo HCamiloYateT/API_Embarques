@@ -14,8 +14,10 @@ api_key_valida <- function(req) {
 decode_payload <- function(hex) {
   bytes <- as.raw(strtoi(substring(hex, seq(1, nchar(hex), 2),
                           seq(2, nchar(hex), 2)), 16L))
-  texto_utf16 <- paste(rawToChar(bytes, multiple = TRUE), collapse = "")
-  iconv(texto_utf16, from = "UTF-16LE", to = "UTF-8", sub = "byte")
+  valores <- as.integer(bytes)
+  unidades <- valores[seq.int(1L, length(valores), by = 2L)] +
+    256L * valores[seq.int(2L, length(valores), by = 2L)]
+  intToUtf8(unidades)
 }
 
 #* Consulta el cuadro de embarques
@@ -47,15 +49,30 @@ function(req, res, desde, hasta, pagina = 1, limite = 100) {
     hex <- leer_pagina(format(inicio, "%Y%m%d"), format(fin, "%Y%m%d"),
                        as.character((pagina - 1L) * limite),
                        as.character(limite + 1L))
-    fromJSON(decode_payload(hex), simplifyDataFrame = TRUE)
+    filas <- fromJSON(decode_payload(hex), simplifyVector = FALSE)
+    lapply(filas, function(fila) {
+      lapply(fila, function(valor) {
+        if (is.null(valor)) {
+          jsonlite::unbox(NA)
+        } else if (is.list(valor) && length(valor) == 1L) {
+          jsonlite::unbox(valor[[1L]])
+        } else if (length(valor) == 1L) {
+          jsonlite::unbox(valor)
+        } else {
+          valor
+        }
+      })
+    })
   }, error = function(e) {
     res$status <- 503
     list(error = "Consulta no disponible")
   })
 
   if (is.list(resultado) && identical(names(resultado), "error")) return(resultado)
-  hay_mas <- nrow(resultado) > limite
-  if (hay_mas) resultado <- resultado[seq_len(limite), , drop = FALSE]
-  list(desde = desde, hasta = hasta, pagina = pagina, limite = limite,
-       hay_mas = hay_mas, total = nrow(resultado), datos = resultado)
+  hay_mas <- length(resultado) > limite
+  if (hay_mas) resultado <- resultado[seq_len(limite)]
+  list(desde = jsonlite::unbox(desde), hasta = jsonlite::unbox(hasta),
+       pagina = jsonlite::unbox(pagina), limite = jsonlite::unbox(limite),
+       hay_mas = jsonlite::unbox(hay_mas), total = jsonlite::unbox(length(resultado)),
+       datos = resultado)
 }
