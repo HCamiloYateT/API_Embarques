@@ -15,7 +15,14 @@ Ante 401 renovar el token una vez. Ante 403 revisar permisos y ante 422 revisar 
 
 ## Instalación por el administrador
 
-1. Usar una cuenta Linux de servicio embarques sin inicio de sesión y grupo exclusivo embarques. Instalar Python 3.12, unixODBC, Microsoft ODBC Driver 18 y la CA de SQL. Mantener el código en /opt/embarques propiedad de root. Crear .venv con python3.12 -m venv .venv e instalar con .venv/bin/python -m pip install -r requirements.txt. Ejecutar .venv/bin/python -m unittest -v.
+1. Usar una cuenta Linux de servicio embarques sin inicio de sesión y grupo exclusivo embarques. Usar el intérprete compartido /usr/local/bin/python3.10 y sus paquetes globales. Verificar unixODBC, Microsoft ODBC Driver 18 y la CA de SQL. Mantener el código en /opt/embarques propiedad de root. Verificar que el usuario del servicio tenga acceso de lectura y que únicamente administradores puedan modificar el intérprete y sus paquetes. Desde el proyecto, ejecutar con la cuenta del servicio
+
+       /usr/local/bin/python3.10 -s -m pip check
+       /usr/local/bin/python3.10 -s -m pip install --dry-run --no-cache-dir --only-binary=:all: -r requirements.txt
+       /usr/local/bin/python3.10 -s -c 'import pyodbc; print(pyodbc.drivers())'
+       /usr/local/bin/python3.10 -s -m unittest -v
+
+   La simulación puede descargar metadatos. Si propone cambios, revisar el impacto en las demás aplicaciones antes de instalar. La opción -s excluye los paquetes personales. Para RStudio, API_PYTHON permite elegir el ejecutable. Mantener el Python del sistema y el de JupyterHub intactos.
 2. Instalar la vista privada con el DBA y validar unicidad del orden, tipos, carga y conteos contra el origen. La vista de ejemplo del piloto tiene menos columnas. Conceder al usuario SQL solo SELECT sobre la vista y permitir tráfico SQL únicamente desde el servidor autorizado.
 3. Registrar una aplicación confidencial exclusiva para Client Credentials. Restringir el permiso embarques.read.all a esa identidad de máquina. Emitir JWT RS256 con iss HTTPS, aud como cadena, client_id, scope separado por espacios, iat y exp enteros, vigencia máxima de 900 segundos. Verificar que el proveedor emita estos campos. Obtener por canal autenticado la clave pública RSA PEM del emisor, mínimo 2048 bits. La rotación requiere sustituirla y reiniciar el servicio. Para revocar de inmediato detener el servicio y deshabilitar el cliente en el emisor. Los tokens existentes pueden seguir válidos hasta exp si el servicio continúa activo.
 4. Crear /etc/embarques/servicio.env de root con modo 0600, una variable por línea. Incluir TOTAL_CAMPOS_API con el número aprobado de columnas y CAMPOS_API entre comillas, FECHA_MINIMA, SQL_AUTH=sys, SQL_DATABASE, SQL_SERVER, SYS_UID, SYS_PWD, JWT_ISSUER, JWT_AUDIENCE, JWT_CLIENT_ID y JWT_PUBLIC_KEY con la ruta absoluta al PEM público legible por el servicio. Systemd no carga .Renviron. Aprovisionar los secretos desde el gestor corporativo. No copiar la clave privada del emisor. No guardar archivos de entorno en el repositorio.

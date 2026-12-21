@@ -8,11 +8,12 @@ User=embarques
 Group=embarques
 WorkingDirectory=/opt/embarques
 EnvironmentFile=/etc/embarques/servicio.env
+Environment=PYTHONNOUSERSITE=1
 RuntimeDirectory=embarques
 RuntimeDirectoryMode=0750
 UMask=0007
-ExecStartPre=/opt/embarques/.venv/bin/python externa.py
-ExecStart=/opt/embarques/.venv/bin/python -m uvicorn externa:app --uds /run/embarques/api.sock --no-access-log --no-proxy-headers --limit-concurrency 12
+ExecStartPre=/usr/local/bin/python3.10 externa.py
+ExecStart=/usr/local/bin/python3.10 -m uvicorn externa:app --uds /run/embarques/api.sock --no-access-log --no-proxy-headers --limit-concurrency 12
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true
