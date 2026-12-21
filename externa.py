@@ -15,6 +15,11 @@ from fastapi.exceptions import RequestValidationError
 
 from api import auditoria, campos, fecha_minima, Filtros, invalido, log, proyeccion
 from conexion import cadena_odbc
+from lector_r import pagina_r
+
+motor = os.getenv("LECTOR_API", "odbc")
+if motor not in ("odbc", "r"):
+    raise RuntimeError("LECTOR_API inválido")
 
 app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
 app.middleware("http")(auditoria)
@@ -73,12 +78,15 @@ def listar(request: Request, f: Annotated[FiltrosExternos, Query()],
     if not fecha_minima <= f.desde <= f.hasta < date.max or (f.hasta-f.desde).days >= 31:
         raise HTTPException(422, "Rango de fechas inválido")
     try:
-        with closing(pyodbc.connect(cadena_odbc(), timeout=5, autocommit=True)) as db:
-            db.timeout = 15
-            cur = db.cursor()
-            cur.execute(sql, f.desde, f.hasta + timedelta(days=1),
-                        (f.pagina-1)*f.limite, f.limite+1)
-            filas = cur.fetchall()
+        if motor == "r":
+            filas = pagina_r(f, campos)
+        else:
+            with closing(pyodbc.connect(cadena_odbc(), timeout=5, autocommit=True)) as db:
+                db.timeout = 15
+                cur = db.cursor()
+                cur.execute(sql, f.desde, f.hasta + timedelta(days=1),
+                            (f.pagina-1)*f.limite, f.limite+1)
+                filas = cur.fetchall()
     except (pyodbc.Error, KeyError, ValueError):
         raise HTTPException(503, "Consulta no disponible") from None
     datos = [dict(zip(campos, row, strict=True)) for row in filas[:f.limite]]
@@ -89,6 +97,9 @@ def listar(request: Request, f: Annotated[FiltrosExternos, Query()],
 
 if __name__ == "__main__":
     try:
+        if motor == "r":
+            pagina_r(FiltrosExternos(desde=fecha_minima, hasta=fecha_minima, limite=1), campos)
+            raise SystemExit(0)
         with closing(pyodbc.connect(cadena_odbc(), timeout=5, autocommit=True)) as db:
             db.timeout = 15
             db.cursor().execute(f"SELECT TOP (0) {proyeccion} {base}", fecha_minima, fecha_minima)

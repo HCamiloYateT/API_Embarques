@@ -14,3 +14,7 @@ vista.sql
 *.pem
 *.key
 *.env
+consulta_lectura.sql
+pendientes.sql
+validar.sql
+sucursales.sql

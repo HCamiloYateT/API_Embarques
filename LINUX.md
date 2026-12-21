@@ -34,3 +34,15 @@ Ante 401 renovar el token una vez. Ante 403 revisar permisos y ante 422 revisar 
 Instalar la vista privada y su lista explícita de alias como una misma versión. TOTAL_CAMPOS_API conserva el valor 40 si se omite para instalaciones anteriores. El servicio comprueba el total y rechaza los alias internos de ordenación. El recuento no sustituye la revisión de los nombres y del contenido por el administrador. El consumidor no puede pedir columnas adicionales.
 
 La vista debe resolver los códigos de catálogo dentro de SQL. Cuando falte una equivalencia se devuelve null. Revisar los valores pendientes antes de entregar datos. Validar también campos de texto libre y datos financieros. Al retirar o renombrar claves JSON coordinar el cambio con el consumidor antes de reiniciar el servicio.
+
+## Lectura bajo demanda con R
+
+Para externa:app se puede seleccionar LECTOR_API=r. El valor predeterminado odbc conserva el comportamiento con vista. El piloto api:app sigue usando ODBC. En modo R no se requiere crear objetos en SQL Server. Python mantiene la autenticación, las fechas, la paginación, la auditoría y el control de columnas. Conservar pyodbc instalado por los módulos compartidos.
+
+Agregar al archivo privado del servicio LECTOR_API=r, R_SCRIPT_BIN con la ruta absoluta de Rscript, R_DB_ALIAS con el alias admitido por racafeBD y R_SQL_FILE con la ruta absoluta de la plantilla privada. Mantener SQL_AUTH=sys, SYS_UID, SYS_PWD, las variables de columnas, fecha mínima y JWT. En este modo el alias y la librería determinan el destino SQL. SQL_SERVER y SQL_DATABASE del conector Python no lo modifican. Rscript --vanilla hereda las variables del servicio y no lee el .Renviron personal. Usar bibliotecas de R accesibles al servicio con ProtectHome=true y configurar R_LIBS_SITE si hace falta. Proteger la plantilla y el código contra escritura por el servicio. Nunca subir el paquete privado al repositorio.
+
+La plantilla de solo lectura para SQL Server 2016 o posterior debe devolver una fila con columna payload, JSON de la página en UTF-16LE hexadecimal, con FOR JSON PATH, INCLUDE_NULL_VALUES. Así se conservan posiciones, separadores y nulos. Las únicas sustituciones son {desde} y {fin} en formato AAAAMMDD (fin exclusivo), {salto} y {cantidad} enteros. Ordenar por una clave única. El arranque consulta la fecha mínima y comprueba las columnas si hay filas. Validar también un periodo con datos.
+
+Cada solicitud autorizada ejecuta un proceso R independiente. Límite de dos simultáneos por trabajador y 30 segundos por ejecución. Un fallo devuelve 503 sin consultar otro origen. Medir el arranque de R, memoria, tamaño de respuesta y carga SQL antes de habilitar tráfico. No ejecutar RStudio como servidor HTTP.
+
+Para pruebas internas confirmar el destino del alias. Antes de permitir acceso externo verificar autenticación del servidor SQL en la implementación de racafeBD. Si usa TrustServerCertificate=yes, corregir el conector para validar el certificado y su nombre o mantener la conexión ODBC de Python con validación estricta. HTTPS del proxy protege otro tramo.
