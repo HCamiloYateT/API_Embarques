@@ -5,16 +5,18 @@ Uvicorn sirve [api.py](api.py). Cada solicitud autorizada ejecuta
 y racafeBD::ConsultaSistema.
 FastAPI funciona sin Posit Connect.
 
-## Instalación en Linux
+## Ejecución en OEAPP
 
-Usa un servidor con acceso a syscafe. Instala Python 3.12, Rscript,
-racafeBD y los controladores de la conexión. Comprueba con el usuario del
-servicio que R puede cargar el paquete sin perfiles de inicio.
+Usa el Python 3.10 global del servidor, como DocumentosTerceros.
+requirements.txt documenta las dependencias. Evita instalar paquetes o
+crear un entorno virtual en OEAPP. Desde la raíz de API_Embarques verifica
+el entorno del usuario del servicio y comprueba que el puerto propuesto
+8020 esté libre. El portal usa 8019.
 
 ```bash
+/usr/local/bin/python3.10 -c "import fastapi, uvicorn; print(fastapi.__version__, uvicorn.__version__)"
 Rscript --vanilla -e 'stopifnot(requireNamespace("racafeBD", quietly=TRUE))'
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
+ss -ltn 'sport = :8020'
 ```
 
 Mantén /etc/embarques/privado/pagina.local.sql fuera del repositorio con
@@ -29,29 +31,24 @@ R_SCRIPT_BIN permite especificar la ruta absoluta a Rscript.
 Desde la raíz del proyecto, para una prueba local ejecuta
 
 ```bash
-.venv/bin/uvicorn api:app --host 127.0.0.1 --port 8000
+/usr/local/bin/python3.10 -m uvicorn api:app --host 127.0.0.1 --port 8020
 ```
 
-Abre http://127.0.0.1:8000/docs y usa Authorize. La prueba debe devolver
+Desde otra terminal comprueba el proceso con
+`curl -fsS http://127.0.0.1:8020/health`. Esta ruta no consulta SQL.
+Para validar la conexión usa el ejemplo de la guía del consultor con
+`http://127.0.0.1:8020/v1/embarques` como URL local. La prueba debe devolver
 200 con una consulta conocida. Un 503 indica fallo del lector, espera superior
 a 30 segundos o dos consultas simultáneas en curso por proceso.
-Para las pruebas aisladas instala httpx y ejecuta .venv/bin/python -m unittest discover -s tests.
+En desarrollo, con httpx disponible, ejecuta python -m unittest discover -s tests.
 
 ## Acceso del consultor
 
-En producción ejecuta el comando con un supervisor como systemd, un usuario
-sin privilegios y un archivo de entorno privado. En el servidor HTTPS de
-Nginx agrega esta ubicación exacta si está disponible. Así puedes mantener
-Connect en las demás rutas y dejar Swagger solo en el servidor local.
-
-```nginx
-location = /api/embarques/v1/embarques {
-    proxy_pass http://127.0.0.1:8000/v1/embarques;
-    proxy_read_timeout 40s;
-    proxy_set_header Host $host;
-    proxy_set_header X-Forwarded-Proto $scheme;
-}
-```
+Incluye [el bloque de Nginx](deploy/nginx-embarques.conf) dentro del
+servidor HTTPS de analitica.racafe.com tras confirmar la ruta y el puerto.
+Si cambias el puerto, actualiza también el comando de Uvicorn.
+Solo se reenvía la ruta exacta de embarques. Swagger y la comprobación de
+salud quedan locales.
 
 Comprueba nginx -t antes de recargar. Prueba desde la red autorizada del
 consultor con y sin clave (200 y 401). Entrega la [guía](docs/CONSULTOR.md)

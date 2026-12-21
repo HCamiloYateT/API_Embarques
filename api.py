@@ -17,6 +17,11 @@ clave = APIKeyHeader(name="X-API-Key", auto_error=False)
 cupos = BoundedSemaphore(2)
 
 
+@app.get("/health", include_in_schema=False)
+def health():
+    return {"status": "ok", "application": "API de embarques"}
+
+
 @app.exception_handler(HTTPException)
 async def error_http(request, exc):
     return JSONResponse({"error": exc.detail}, status_code=exc.status_code)
