@@ -19,7 +19,7 @@ Rscript --vanilla -e 'stopifnot(requireNamespace("racafeBD", quietly=TRUE))'
 ss -ltn 'sport = :8020'
 ```
 
-Mantén /etc/embarques/privado/pagina.local.sql fuera del repositorio con
+Mantén `privado/pagina.local.sql` en la raíz del proyecto, excluido de Git y con
 lectura para el servicio. Debe contener {desde}, {fin}, {salto} y {cantidad}
 y retornar una fila con la columna payload en hexadecimal UTF-16LE.
 Verifica que el SQL excluya la fecha fin y devuelva solo campos autorizados.
@@ -28,6 +28,9 @@ Python entrega al cliente todos los campos del resultado.
 Configura SYS_UID y SYS_PWD para racafeBD y EMBARQUES_API_KEY para la API
 en el entorno del servicio. Genera una clave exclusiva con openssl rand -hex 32.
 R_SCRIPT_BIN permite especificar la ruta absoluta a Rscript.
+Uvicorn debe heredar las tres variables exportadas en la terminal o el servicio.
+Rscript se ejecuta con --vanilla y no carga .Renviron. La clave de la API
+solo se usa en Python. La carpeta de trabajo del lector es la de api.py.
 Desde la raíz del proyecto, para una prueba local ejecuta
 
 ```bash
