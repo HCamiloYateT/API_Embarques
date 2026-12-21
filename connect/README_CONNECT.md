@@ -4,22 +4,19 @@ Esta variante publica la API directamente desde RStudio/Posit Connect. Usa
 `racafeBD::ConsultaSistema` mediante `lectura.R` y conserva la consulta privada
 en `pagina.local.sql`. Python no participa en el despliegue.
 
-## Archivos privados
+## Configuración
 
-Configurar en Posit Connect, fuera del repositorio:
+Configura únicamente estos secretos en las variables del contenido de Connect.
 
-- `R_SQL_FILE`, ruta privada a `pagina.local.sql`
-- `R_DB_ALIAS=syscafe`
-- `R_LIBS_SITE=/opt/R/library/4.5`
-- `FECHA_MINIMA=2024-11-23`
-- `EMBARQUES_API_KEY`, clave para el encabezado `X-API-Key`
-- `LANG=C.UTF-8`
-- `LC_ALL=C.UTF-8`
-- `TZ=America/Bogota`
+- `SYS_UID` y `SYS_PWD` son las credenciales de SQL que utiliza `racafeBD`.
+- `EMBARQUES_API_KEY` es la clave del encabezado `X-API-Key`.
 
-Las credenciales que `racafeBD` necesita deben estar configuradas en el
-entorno seguro de Posit Connect o mediante el mecanismo institucional de
-RStudio. Nunca deben entrar al repositorio.
+`lectura.R` usa el alias `syscafe` y lee `/etc/embarques/privado/pagina.local.sql`.
+Comprueba que el usuario de ejecución de Connect tenga acceso de lectura a ese
+archivo. Mantenlo fuera del paquete de publicación y del repositorio.
+
+`plumber.R` fija la fecha mínima en 2024-11-23, la zona horaria en
+`America/Bogota` y tanto `LANG` como `LC_ALL` en `C.UTF-8`.
 
 ## Publicación
 
