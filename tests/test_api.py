@@ -20,6 +20,11 @@ class Pruebas(unittest.TestCase):
                                 headers={"X-API-Key": "prueba"})
 
     @patch("api.subprocess.run")
+    def test_salud(self, ejecutar):
+        self.assertEqual(self.cliente.get("/health").json()["status"], "ok")
+        ejecutar.assert_not_called()
+
+    @patch("api.subprocess.run")
     def test_validacion(self, ejecutar):
         self.assertEqual(self.cliente.get(self.ruta).status_code, 401)
         for cambio in [dict(desde="2024-11-22", hasta="2024-11-23"),
