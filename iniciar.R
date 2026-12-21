@@ -4,7 +4,7 @@ necesarias <- c("SYS_UID", "SYS_PWD", "SQL_SERVER", "SQL_DATABASE",
 faltan <- necesarias[!nzchar(Sys.getenv(necesarias))]
 if (length(faltan)) stop("Faltan variables de entorno: ", paste(faltan, collapse = ", "))
 (function() {
-  python <- Sys.getenv("API_PYTHON", unset = "python")
+  python <- Sys.getenv("API_PYTHON", unset = if (.Platform$OS.type == "windows") "python" else "/usr/local/bin/python3.10")
   anterior <- Sys.getenv("SQL_AUTH", unset = NA_character_)
   on.exit(if (is.na(anterior)) Sys.unsetenv("SQL_AUTH") else Sys.setenv(SQL_AUTH = anterior))
   Sys.setenv(SQL_AUTH = "sys")

@@ -2,7 +2,7 @@ Para integración externa en Linux consultar [la guía de la consultora](LINUX.m
 
 # Piloto local del cuadro de embarques
 
-Python 3.12 y Microsoft ODBC Driver 18 for SQL Server. Lee directamente SQL Server, sin ejecutar el ETL ni sus transformaciones. Las fechas filtran creación de PO, no zarpe. Los filtros comerciales se definen en la vista privada.
+Python 3.10 o posterior y Microsoft ODBC Driver 18 for SQL Server. Lee directamente SQL Server, sin ejecutar el ETL ni sus transformaciones. Las fechas filtran creación de PO, no zarpe. Los filtros comerciales se definen en la vista privada.
 
 1. Con el DBA, instalar la vista privada en pruebas siguiendo el contrato de vista.example.sql. Dar solo SELECT sobre esa vista a la identidad del servicio. Verificar que el orden sea único por cliente y comparar conteos contra el origen.
 2. En la carpeta del proyecto, con un entorno virtual activo, ejecutar en PowerShell
@@ -38,7 +38,7 @@ En el servidor, para usar autenticación SQL en lugar de la cadena SQL_ODBC, def
 
 Mantener CAMPOS_API, FECHA_MINIMA y ACCESOS del piloto en el mismo entorno. Instalar la CA de confianza del servidor SQL. No desactivar la validación del certificado.
 
-Python no carga .Renviron automáticamente. Si las variables están disponibles en RStudio, abrir una sesión dedicada en la carpeta del proyecto y ejecutar `source("iniciar.R")`. El script selecciona el modo sys y ejecuta Python en primer plano con el entorno heredado. API_PYTHON puede indicar la ruta del ejecutable del entorno virtual. Un archivo PowerShell ejecutado en otra consola no cambia las variables de una sesión R ya abierta.
+Python no carga .Renviron automáticamente. Si las variables están disponibles en RStudio, abrir una sesión dedicada en la carpeta del proyecto y ejecutar `source("iniciar.R")`. El script selecciona el modo sys y ejecuta Python en primer plano con el entorno heredado. API_PYTHON puede indicar la ruta del ejecutable compartido. Un archivo PowerShell ejecutado en otra consola no cambia las variables de una sesión R ya abierta.
 
 Para arrancar desde PowerShell con las variables disponibles en esa consola, ejecutar `$env:SQL_AUTH="sys"` y el comando uvicorn del paso 3. Proteger los archivos locales con permisos de la cuenta de servicio. No imprimir el entorno ni incluir secretos en argumentos. El consumidor usa únicamente EMBARQUES_TOKEN desde otra sesión, sin credenciales SQL.
 
