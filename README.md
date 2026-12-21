@@ -1,3 +1,5 @@
+Para integración externa en Linux consultar [la guía de la consultora](LINUX.md). El flujo local de este documento usa credenciales y permisos distintos.
+
 # Piloto local del cuadro de embarques
 
 Python 3.12 y Microsoft ODBC Driver 18 for SQL Server. Lee directamente SQL Server, sin ejecutar el ETL ni sus transformaciones. Las fechas filtran creación de PO, no zarpe. Los filtros comerciales se definen en la vista privada.
