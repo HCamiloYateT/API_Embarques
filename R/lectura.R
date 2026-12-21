@@ -2,11 +2,11 @@
 leer_pagina <- function(desde, fin, salto, cantidad,
                         consultar = racafeBD::ConsultaSistema) {
   valores <- c(desde, fin, salto, cantidad)
-  stopifnot(length(valores) == 4L, all(grepl("^[0-9]{1,10}$", valores)),
+  stopifnot(length(valores) == 4L, all(grepl("^[0-9]+$", valores)),
             nchar(desde) == 8L, nchar(fin) == 8L,
-            as.numeric(salto) <= 2000000000, as.numeric(cantidad) %in% 1:201)
+            grepl("[1-9]", cantidad))
   dias <- as.numeric(as.Date(fin, "%Y%m%d") - as.Date(desde, "%Y%m%d"))
-  stopifnot(isTRUE(dias >= 1 && dias <= 31))
+  stopifnot(isTRUE(dias >= 1))
   alias <- "syscafe"
   ruta <- file.path("privado", "pagina.local.sql")
   stopifnot(file.access(ruta, 4L) == 0L)

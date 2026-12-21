@@ -9,7 +9,7 @@ from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Query, Security
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.security import APIKeyHeader
 
 app = FastAPI(title="API de embarques", version="1.0")
@@ -46,7 +46,7 @@ def consultar(desde, hasta, salto, cantidad):
         entorno.pop("EMBARQUES_API_KEY", None)
         salida = subprocess.run(
             [os.getenv("R_SCRIPT_BIN", "Rscript"), "--vanilla", "R/consulta.R",
-             desde.strftime("%Y%m%d"), hasta.strftime("%Y%m%d"), str(salto), str(cantidad)],
+             desde.isoformat().replace("-", ""), hasta.isoformat().replace("-", ""), str(salto), str(cantidad)],
             cwd=Path(__file__).resolve().parent, env=entorno, check=True, timeout=30,
             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
         )
@@ -74,18 +74,40 @@ Fecha = Annotated[str, Query(pattern=r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")]
                     422: {"description": "Parámetros inválidos"},
                     503: {"description": "Consulta no disponible"}})
 def embarques(desde: Fecha, hasta: Fecha, pagina: Annotated[int, Query(ge=1)] = 1,
-              limite: Annotated[int, Query(ge=1, le=200)] = 100):
-    """Consulta desde la fecha inicial incluida hasta la fecha final excluida, máximo 31 días."""
+              limite: Annotated[int | None, Query(ge=1)] = None):
+    """Devuelve todo el intervalo [desde, hasta). Para paginar especifica limite."""
     try:
         inicio, fin = date.fromisoformat(desde), date.fromisoformat(hasta)
     except ValueError:
         raise HTTPException(422, "Parámetros inválidos") from None
-    salto = (pagina - 1) * limite
-    if inicio < date(2024, 11, 23) or not 1 <= (fin - inicio).days <= 31 or salto > 2_000_000_000:
+    if inicio >= fin or (pagina != 1 and limite is None):
         raise HTTPException(422, "Parámetros inválidos")
-    filas = consultar(inicio, fin, salto, limite + 1)
-    return JSONResponse(
-        dict(desde=desde, hasta=hasta, pagina=pagina, limite=limite,
-             hay_mas=len(filas) > limite, total=min(len(filas), limite), datos=filas[:limite]),
-        headers={"Cache-Control": "no-store"},
-    )
+
+    salto = (pagina - 1) * (limite or 0)
+    # Leer antes de enviar encabezados permite devolver 503 si falla el primer lote.
+    lote = 200
+    primeras = consultar(inicio, fin, salto, min(limite or lote, lote) + 1)
+
+    def transmitir():
+        filas = primeras
+        total = 0
+        yield b'{"datos":['
+        while True:
+            cantidad = lote if limite is None else min(lote, limite - total)
+            bloque = filas[:cantidad]
+            if bloque:
+                if total:
+                    yield b","
+                yield JSONResponse(bloque).body[1:-1]
+                total += len(bloque)
+            hay_mas = len(filas) > cantidad
+            if not hay_mas or total == limite:
+                break
+            cantidad = lote if limite is None else min(lote, limite - total)
+            filas = consultar(inicio, fin, salto + total, cantidad + 1)
+        meta = dict(desde=desde, hasta=hasta, pagina=pagina, limite=limite,
+                    hay_mas=hay_mas, total=total)
+        yield b"]," + JSONResponse(meta).body[1:]
+
+    return StreamingResponse(transmitir(), media_type="application/json",
+                             headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
