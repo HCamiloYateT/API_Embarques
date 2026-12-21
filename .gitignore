@@ -1,0 +1,15 @@
+.env*
+.venv/
+__pycache__/
+*.py[cod]
+.Renviron
+.Rhistory
+.RData
+.Rproj.user/
+*.local.*
+vista.sql
+*.zip
+*.csv
+*.xlsx
+*.pem
+*.key
