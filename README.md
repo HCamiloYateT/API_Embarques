@@ -64,7 +64,7 @@ con el dominio confirmado y la clave por un canal seguro separado.
 Sin limite, la API transmite todos los registros del intervalo en un JSON.
 Los clientes que antes dependían de las primeras 100 filas deben enviar
 `limite=100`. Las páginas posteriores requieren un límite explícito.
-R consulta por lotes con una fila adicional para detectar si hay más.
+R consulta por lotes de hasta 1.000 registros con una fila adicional para detectar si hay más.
 El tiempo de espera de 30 segundos se aplica por llamada a R.
 Si un lote posterior falla tras iniciar la respuesta, el JSON queda incompleto.
 

@@ -85,7 +85,7 @@ def embarques(desde: Fecha, hasta: Fecha, pagina: Annotated[int, Query(ge=1)] = 
 
     salto = (pagina - 1) * (limite or 0)
     # Leer antes de enviar encabezados permite devolver 503 si falla el primer lote.
-    lote = 200
+    lote = 1_000
     primeras = consultar(inicio, fin, salto, min(limite or lote, lote) + 1)
 
     def transmitir():

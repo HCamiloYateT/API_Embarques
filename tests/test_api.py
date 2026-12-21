@@ -67,3 +67,14 @@ class Pruebas(unittest.TestCase):
             self.assertEqual(r["total"], fin - inicio)
             self.assertEqual(r["hay_mas"], fin < 503)
             self.assertEqual([f["id"] for f in r["datos"]], list(range(inicio, fin)))
+
+    @patch("api.consultar")
+    def test_descarga_anual_en_cinco_lotes(self, consultar):
+        filas = [{"id": i} for i in range(4185)]
+        consultar.side_effect = lambda inicio, fin, salto, cantidad: filas[salto:salto + cantidad]
+        resultado = self.solicitar(hasta="2026-01-01").json()
+        self.assertEqual(resultado["datos"], filas)
+        self.assertEqual(resultado["total"], len(filas))
+        self.assertFalse(resultado["hay_mas"])
+        self.assertEqual([c.args[2:] for c in consultar.call_args_list],
+                         [(i, 1001) for i in range(0, 4185, 1000)])
