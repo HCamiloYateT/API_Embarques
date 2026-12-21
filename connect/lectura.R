@@ -7,9 +7,9 @@ leer_pagina <- function(desde, fin, salto, cantidad,
             as.numeric(salto) <= 2000000000, as.numeric(cantidad) %in% 1:201)
   dias <- as.numeric(as.Date(fin, "%Y%m%d") - as.Date(desde, "%Y%m%d"))
   stopifnot(isTRUE(dias >= 1 && dias <= 31))
-  alias <- Sys.getenv("R_DB_ALIAS")
-  ruta <- Sys.getenv("R_SQL_FILE")
-  stopifnot(nzchar(alias), file.exists(ruta))
+  alias <- "syscafe"
+  ruta <- "/etc/embarques/privado/pagina.local.sql"
+  stopifnot(file.access(ruta, 4L) == 0L)
   sql <- paste(readLines(ruta, encoding = "UTF-8", warn = FALSE), collapse = "\n")
   for (i in seq_along(valores)) {
     marca <- c("{desde}", "{fin}", "{salto}", "{cantidad}")[i]
