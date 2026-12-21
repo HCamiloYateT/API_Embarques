@@ -18,9 +18,12 @@ fecha_minima = date.fromisoformat(os.environ["FECHA_MINIMA"])
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 log = logging.getLogger("uvicorn.error")
 campos = os.environ["CAMPOS_API"].split()
+if len(set(c.lower() for c in campos)) != len(campos):
+    raise ValueError("Campos duplicados")
 if not campos or not all(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", c) for c in campos):
     raise ValueError("Revise CAMPOS_API")
-sql = f"""SELECT {','.join(campos)} FROM dbo.v_api_embarques
+proyeccion = ','.join(f'[{c}]' for c in campos)
+sql = f"""SELECT {proyeccion} FROM dbo.v_api_embarques
 WHERE cliente_id=? AND fecha_creacion>=? AND fecha_creacion<?
 ORDER BY fecha_creacion,pedido_id,linea_id,anio,secuencia
 OFFSET ? ROWS FETCH NEXT ? ROWS ONLY"""
