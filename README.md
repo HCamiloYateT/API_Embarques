@@ -1,3 +1,13 @@
+## Prueba real en RStudio
+
+Con racafeBD y jsonlite instalados y SYS_UID y SYS_PWD disponibles, suba el paquete autorizado privado.zip a la raíz del proyecto. RStudio puede extraer automáticamente la carpeta privado/. Ejecute desde la raíz en la red interna
+
+```r
+source("probar_real.R", encoding = "UTF-8")
+```
+
+El script acepta el ZIP o la carpeta extraída. Valida los nombres de los 85 campos y ejecuta la prueba de lectura de enero de 2025. No reemplaza una carpeta existente ni instala paquetes. La carpeta debe contener pagina.local.sql, campos_consultora.csv, campos.env y alias.txt. Mantenga el ZIP y los archivos privados fuera de Git y restringidos a la cuenta autorizada. Para probar sin conexión use probar.R con PRUEBA_R_DIR sin definir.
+
 Para integración externa en Linux consultar [la guía de la consultora](LINUX.md). El flujo local de este documento usa credenciales y permisos distintos.
 
 # Piloto local del cuadro de embarques
