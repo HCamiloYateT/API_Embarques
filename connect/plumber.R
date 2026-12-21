@@ -1,3 +1,6 @@
+Sys.setenv(TZ = "America/Bogota", LANG = "C.UTF-8", LC_ALL = "C.UTF-8")
+invisible(Sys.setlocale("LC_ALL", "C.UTF-8"))
+
 library(plumber)
 library(jsonlite)
 
@@ -36,7 +39,7 @@ function(req, res, desde, hasta, pagina = 1, limite = 100) {
   fin <- tryCatch(as.Date(hasta), error = function(e) NA)
   pagina <- suppressWarnings(as.integer(pagina))
   limite <- suppressWarnings(as.integer(limite))
-  minimo <- as.Date(Sys.getenv("FECHA_MINIMA", "2024-11-23"))
+  minimo <- as.Date("2024-11-23")
 
   if (is.na(inicio) || is.na(fin) || is.na(pagina) || is.na(limite) ||
       inicio >= fin || pagina < 1L || limite < 1L || limite > 200L ||
