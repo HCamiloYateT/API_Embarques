@@ -51,3 +51,22 @@ Para validar el entorno del servidor, cargar las variables del modo elegido y ej
 Para una prueba funcional, usar una base de pruebas aislada con vista.example.sql, CAMPOS_API igual a `Pedido Sacos`, FECHA_MINIMA igual a `2025-01-01` y una clave de prueba para el cliente 123. Iniciar el servidor y ejecutar cliente.R en otra sesión con httr2 y EMBARQUES_TOKEN. Debe devolver DEMO y 10 sacos. Repetir con otra clave asignada al cliente 456 y comprobar que la respuesta esté vacía. Descartar ambas claves al finalizar.
 
 La verificación sin filas no comprueba el contenido, la separación real de datos ni el rendimiento. Validar esos puntos en la red interna antes de autorizar consumidores.
+
+## Pruebas desde RStudio
+
+Desde la raíz del repositorio, con jsonlite instalado, ejecutar la prueba simulada sin credenciales ni acceso a SQL. Valida la plantilla, los 85 campos, los nulos, las tildes y los separadores por lote. También comprueba el rechazo de columnas inesperadas y parámetros inválidos.
+
+```r
+Sys.unsetenv("PRUEBA_R_DIR")
+source("probar.R", encoding = "UTF-8")
+```
+
+Para la prueba de integración, descomprimir el paquete privado fuera del repositorio. Configurar R_DB_ALIAS en la sesión con el alias aprobado de racafeBD y comprobar que SYS_UID y SYS_PWD estén disponibles. PRUEBA_R_DIR debe apuntar a la carpeta que contiene pagina.local.sql y campos_consultora.csv. Usar únicamente la plantilla privada revisada. Ejecutar en la red interna con permisos de lectura.
+
+```r
+Sys.setenv(PRUEBA_R_DIR = "/ruta/al/paquete/privado")
+source("probar.R", encoding = "UTF-8")
+Sys.unsetenv("PRUEBA_R_DIR")
+```
+
+Con PRUEBA_R_DIR definida se realiza una consulta real de hasta diez filas de enero de 2025 y se comparan los nombres de las columnas con el diccionario. La prueba muestra solo conteos. Esta prueba cubre el lector de R. Para comprobar la API HTTP y sus permisos se requieren las pruebas Python y la configuración de LINUX.md.
