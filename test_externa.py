@@ -53,3 +53,18 @@ class Externa(unittest.TestCase):
             self.assertEqual(r.headers["cache-control"], "no-store")
         self.assertEqual(cur.execute.call_count, 2)
         self.assertNotIn("cliente_id=?", externa.sql)
+
+    def test_columnas_ampliadas(self):
+        columnas = [f"atributo_{i}" for i in range(85)]
+        with patch.dict(os.environ, TOTAL_CAMPOS_API="85"):
+            externa.validar_campos(columnas)
+            with self.assertRaises(RuntimeError):
+                externa.validar_campos(columnas[:-1])
+            with self.assertRaises(RuntimeError):
+                externa.validar_campos(columnas[:-1]+["CLIENTE_ID"])
+        with patch.object(externa, "campos", columnas), patch.object(
+                externa, "cadena_odbc", return_value="demo"), patch.object(
+                externa.pyodbc, "connect") as conectar:
+            conectar.return_value.cursor.return_value.fetchall.return_value = [list(range(85))]
+            r = self.client.get(self.url, headers=self.headers())
+            self.assertEqual(list(r.json()["datos"][0]), columnas)

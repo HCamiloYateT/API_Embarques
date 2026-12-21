@@ -22,7 +22,17 @@ app.add_exception_handler(RequestValidationError, invalido)
 emisor, audiencia, cliente = (os.environ[k].strip() for k in
                               ("JWT_ISSUER", "JWT_AUDIENCE", "JWT_CLIENT_ID"))
 llave = load_pem_public_key(Path(os.environ["JWT_PUBLIC_KEY"]).read_bytes())
-if not (emisor.startswith("https://") and audiencia and cliente and len(campos) == 40
+def validar_campos(columnas):
+    esperado = int(os.getenv("TOTAL_CAMPOS_API", "40"))
+    internos = {"fecha_creacion", "cliente_id", "pedido_id", "linea_id", "anio", "secuencia"}
+    if not 1 <= esperado <= 1024 or len(columnas) != esperado:
+        raise RuntimeError("Revise el total de columnas autorizadas")
+    if internos.intersection(c.lower() for c in columnas):
+        raise RuntimeError("Columna de uso interno")
+
+
+validar_campos(campos)
+if not (emisor.startswith("https://") and audiencia and cliente
         and isinstance(llave, RSAPublicKey) and llave.key_size >= 2048
         and os.environ.get("SQL_AUTH") == "sys"):
     raise RuntimeError("Revise configuración externa")
