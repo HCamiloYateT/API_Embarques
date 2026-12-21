@@ -17,6 +17,7 @@ Python 3.12 y Microsoft ODBC Driver 18 for SQL Server. Lee directamente SQL Serv
    Guardar la primera línea en el gestor de secretos del cliente como EMBARQUES_TOKEN. Copiar solo la segunda línea como valor de ACCESOS en el proceso servidor. Ejemplo de sintaxis en PowerShell
 
        $env:ACCESOS='{"REEMPLAZAR_POR_HASH":{"nit":"123","alias":"demo"}}'
+       python verificar.py
        python -m uvicorn api:app --host 127.0.0.1 --no-access-log
 
    No guardar claves en código, historial ni repositorios. Para revocar, eliminar la entrada y reiniciar. Las claves del piloto no caducan automáticamente.
@@ -38,3 +39,13 @@ Mantener CAMPOS_API, FECHA_MINIMA y ACCESOS del piloto en el mismo entorno. Inst
 Python no carga .Renviron automáticamente. Si las variables están disponibles en RStudio, abrir una sesión dedicada en la carpeta del proyecto y ejecutar `source("iniciar.R")`. El script selecciona el modo sys y ejecuta Python en primer plano con el entorno heredado. API_PYTHON puede indicar la ruta del ejecutable del entorno virtual. Un archivo PowerShell ejecutado en otra consola no cambia las variables de una sesión R ya abierta.
 
 Para arrancar desde PowerShell con las variables disponibles en esa consola, ejecutar `$env:SQL_AUTH="sys"` y el comando uvicorn del paso 3. Proteger los archivos locales con permisos de la cuenta de servicio. No imprimir el entorno ni incluir secretos en argumentos. El consumidor usa únicamente EMBARQUES_TOKEN desde otra sesión, sin credenciales SQL.
+
+## Verificación del piloto
+
+Desde la raíz del proyecto, ejecutar `python -m unittest -v` con las dependencias instaladas. Las pruebas usan conexiones simuladas y datos ficticios.
+
+Para validar el entorno del servidor, cargar las variables del modo elegido y ejecutar `python verificar.py`. Usar alias de 1 a 64 letras ASCII, dígitos, puntos, guiones o guiones bajos. La verificación comprueba la estructura de ACCESOS y ejecuta una consulta TOP (0) con las columnas configuradas, filtros y orden de la API. Si termina con error, corregir el problema antes de iniciar. El arranque con iniciar.R incluye esta comprobación.
+
+Para una prueba funcional, usar una base de pruebas aislada con vista.example.sql, CAMPOS_API igual a `Pedido Sacos`, FECHA_MINIMA igual a `2025-01-01` y una clave de prueba para el cliente 123. Iniciar el servidor y ejecutar cliente.R en otra sesión con httr2 y EMBARQUES_TOKEN. Debe devolver DEMO y 10 sacos. Repetir con otra clave asignada al cliente 456 y comprobar que la respuesta esté vacía. Descartar ambas claves al finalizar.
+
+La verificación sin filas no comprueba el contenido, la separación real de datos ni el rendimiento. Validar esos puntos en la red interna antes de autorizar consumidores.
