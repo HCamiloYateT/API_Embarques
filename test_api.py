@@ -13,7 +13,7 @@ class Pruebas(unittest.TestCase):
         config = api.json.dumps({digest: {"nit":"123", "alias":"demo"}})
         url = "/v1/embarques?desde=2025-01-01&hasta=2025-01-31&limite=1"
         headers = {"Authorization":"Bearer "+token}
-        with patch.dict(api.os.environ, ACCESOS=config, SQL_ODBC="demo"), patch.object(
+        with patch.dict(api.os.environ, ACCESOS=config, SQL_AUTH="odbc", SQL_ODBC="demo"), patch.object(
                 api.pyodbc, "connect") as connect, TestClient(api.app) as cliente:
             self.assertEqual(cliente.get(url).status_code,401)
             for ruta in (url+"&nit=456",url.replace("01-31","02-01")):
@@ -31,3 +31,18 @@ class Pruebas(unittest.TestCase):
             r = cliente.get(url,headers=headers)
             self.assertEqual(r.status_code,503)
             self.assertNotIn("privado",r.text)
+
+    def test_variables_sys(self):
+        with patch.dict(os.environ, dict(SQL_AUTH="sys", SQL_SERVER="demo,1433",
+                        SQL_DATABASE="prueba", SYS_UID="lector", SYS_PWD="a};b",
+                        SQL_ODBC="ignorar"), clear=True):
+            self.assertEqual(api.cadena_odbc(),
+                "Driver={ODBC Driver 18 for SQL Server};Server={demo,1433};"
+                "Database={prueba};UID={lector};PWD={a}};b};"
+                "Encrypt=yes;TrustServerCertificate=no;")
+            del os.environ["SYS_PWD"]
+            with self.assertRaises(KeyError):
+                api.cadena_odbc()
+            os.environ["SYS_PWD"] = ""
+            with self.assertRaises(ValueError):
+                api.cadena_odbc()

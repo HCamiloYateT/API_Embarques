@@ -8,6 +8,7 @@ from datetime import date, timedelta
 from typing import Annotated
 
 import pyodbc
+from conexion import cadena_odbc
 from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
@@ -48,7 +49,7 @@ async def invalido(request, exc):
 
 
 def consultar(nit, f):
-    with closing(pyodbc.connect(os.environ["SQL_ODBC"], timeout=5, autocommit=True)) as db:
+    with closing(pyodbc.connect(cadena_odbc(), timeout=5, autocommit=True)) as db:
         db.timeout = 15
         cur = db.cursor()
         cur.execute(sql, nit, f.desde, f.hasta + timedelta(days=1),
@@ -75,7 +76,7 @@ def embarques(request: Request, f: Annotated[Filtros, Query()],
         raise HTTPException(422, "Use hasta 31 días dentro del periodo autorizado")
     try:
         filas = consultar(nit, f)
-    except (pyodbc.Error, KeyError):
+    except (pyodbc.Error, KeyError, ValueError):
         raise HTTPException(503, "Consulta no disponible") from None
     return {"datos": filas[:f.limite], "pagina": f.pagina,
             "hay_mas": len(filas) > f.limite}

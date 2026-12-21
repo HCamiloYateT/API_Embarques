@@ -24,3 +24,17 @@ Python 3.12 y Microsoft ODBC Driver 18 for SQL Server. Lee directamente SQL Serv
 
 ## Antes de compartir
 Validar destinatarios y reducir campos según necesidad, especialmente factura, NIT, reserva y lotes. Para terceros exigir aislamiento adicional en SQL por identidad, autenticación de corta duración con permisos por consumidor, HTTPS, red restringida, límites de solicitudes, auditoría central y pruebas de separación entre clientes. Mantener SQL privado. Medir carga y evaluar una réplica si afecta producción. El piloto no implementa estos controles de despliegue.
+
+## Alternativa con credenciales del entorno de R
+
+En el servidor, para usar autenticación SQL en lugar de la cadena SQL_ODBC, definir SQL_AUTH=sys. Este modo ignora SQL_ODBC y requiere las siguientes variables.
+
+- SYS_UID y SYS_PWD contienen las credenciales de una cuenta dedicada con solo lectura sobre la vista. Evitar cuentas personales o con acceso general.
+- SQL_SERVER contiene el nombre que figura en el certificado y opcionalmente el puerto separado por coma.
+- SQL_DATABASE contiene el nombre real de la base.
+
+Mantener CAMPOS_API, FECHA_MINIMA y ACCESOS del piloto en el mismo entorno. Instalar la CA de confianza del servidor SQL. No desactivar la validación del certificado.
+
+Python no carga .Renviron automáticamente. Si las variables están disponibles en RStudio, abrir una sesión dedicada en la carpeta del proyecto y ejecutar `source("iniciar.R")`. El script selecciona el modo sys y ejecuta Python en primer plano con el entorno heredado. API_PYTHON puede indicar la ruta del ejecutable del entorno virtual. Un archivo PowerShell ejecutado en otra consola no cambia las variables de una sesión R ya abierta.
+
+Para arrancar desde PowerShell con las variables disponibles en esa consola, ejecutar `$env:SQL_AUTH="sys"` y el comando uvicorn del paso 3. Proteger los archivos locales con permisos de la cuenta de servicio. No imprimir el entorno ni incluir secretos en argumentos. El consumidor usa únicamente EMBARQUES_TOKEN desde otra sesión, sin credenciales SQL.
