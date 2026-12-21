@@ -14,7 +14,8 @@ api_key_valida <- function(req) {
 decode_payload <- function(hex) {
   bytes <- as.raw(strtoi(substring(hex, seq(1, nchar(hex), 2),
                           seq(2, nchar(hex), 2)), 16L))
-  rawToChar(bytes, multiple = FALSE)
+  texto_utf16 <- paste(rawToChar(bytes, multiple = TRUE), collapse = "")
+  iconv(texto_utf16, from = "UTF-16LE", to = "UTF-8", sub = "byte")
 }
 
 #* Consulta el cuadro de embarques
